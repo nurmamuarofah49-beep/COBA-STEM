@@ -111,7 +111,7 @@ const lessonTranslations:Record<string,string[]>={
  ]
 };
 function BilingualLesson({lesson}:{lesson:Lesson}){
- const paragraphs=lesson.content.split('\\n\\n');
+ const paragraphs=lesson.content.split('\n\n');
  const translations=lessonTranslations[lesson.id]||[];
  return <div className="bilingual-lesson">{paragraphs.map((p,i)=><div className="lesson-paragraph" key={i}><p className="reading-text">{p}</p>{translations[i]&&<p className="id-translation">{translations[i]}</p>}</div>)}</div>;
 }
