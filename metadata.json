@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "Ruang STEM",
+  "description": "Media pembelajaran interaktif STEM: belajar, mencoba, dan berkarya.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": ["INTERACTIVE_LEARNING", "RESPONSIVE_WEB_APP"]
 }
