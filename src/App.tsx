@@ -46,7 +46,8 @@ function App(){
  const [step,setStep]=useState(0);
  const [checked,setChecked]=useState<number[]>([]);
  const [quizAnswers,setQuizAnswers]=useState<Record<string,number>>({});
- const [quizSubmitted,setQuizSubmitted]=useState(false);\n const [quizIndex,setQuizIndex]=useState(0);\n const [quizShowFeedback,setQuizShowFeedback]=useState(false);
+ const [quizSubmitted,setQuizSubmitted]=useState(false);
+ const [quizIndex,setQuizIndex]=useState(0);\n const [quizShowFeedback,setQuizShowFeedback]=useState(false);
  const [lessonTitle,setLessonTitle]=useState('');
  const [lessonSubject,setLessonSubject]=useState('Sains');
  const [lessonText,setLessonText]=useState('');
