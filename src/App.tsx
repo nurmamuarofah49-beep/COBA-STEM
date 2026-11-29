@@ -34,7 +34,7 @@ const activities = [
 const readStore=<T,>(key:string,fallback:T):T=>{try{const v=localStorage.getItem(key);return v?JSON.parse(v) as T:fallback;}catch{return fallback;}};
 function App(){
  const [user,setUser]=useState<{name:string;role:Role}|null>(()=>readStore('stem-user',null));
- const [tab,setTab]=useState<Tab>('dashboard');
+ const [tab,setTab]=useState<Tab>(()=>new URLSearchParams(window.location.search).get('tab')==='game'?'game':'dashboard');
  const [mobile,setMobile]=useState(false);
  const [lessons,setLessons]=useState<Lesson[]>(()=>readStore('stem-lessons-v2',initialLessons));
  const [quizzes,setQuizzes]=useState<Quiz[]>(()=>readStore('stem-quizzes-v2',initialQuizzes));
@@ -108,7 +108,7 @@ const gameRounds=[
  {id:'stem',question:'A team tests two paper bridges and records how many coins each holds. What are they doing?',options:['Collecting and comparing data','Writing a fairy tale','Describing a person','Giving directions'],answer:0,why:'Menguji dan mencatat hasil merupakan pengumpulan serta perbandingan data.'}
 ];
 function GameHub(){
- const [selected,setSelected]=useState<string|null>(null);
+ const [selected,setSelected]=useState<string|null>(()=>new URLSearchParams(window.location.search).get('game')==='3d'?'3d':null);
  const [level,setLevel]=useState('All');
  const [answer,setAnswer]=useState<number|null>(null);
  const [checked,setChecked]=useState(false);
