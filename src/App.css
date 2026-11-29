@@ -78,3 +78,31 @@
 .eco3d-instruction{text-align:center;color:#748b91;font-size:12px;padding:14px}.eco3d-trophy{font-size:55px}
 @media(max-width:720px){.eco3d-scene{height:285px}.eco3d-island{width:90%;left:5%;height:185px}.eco3d-object{font-size:34px}.eco3d-mission{padding:13px}}
 @media(prefers-reduced-motion:reduce){.eco3d-object{animation:none}}
+
+
+/* Bilingual learning support: Indonesian translation directly under English */
+.id-translation{
+ display:block;
+ margin:5px 0 12px;
+ color:#526b80;
+ font-size:.94rem;
+ line-height:1.65;
+ font-weight:500;
+ background:linear-gradient(90deg,#fff1f7,#eef8ff);
+ border-left:3px solid #e9a1c2;
+ border-radius:0 9px 9px 0;
+ padding:7px 11px;
+}
+.bilingual-lesson{display:flex;flex-direction:column;gap:9px;margin:12px 0 20px}
+.lesson-paragraph{padding:12px 14px;border:1px solid #e4edf3;border-radius:13px;background:#fff}
+.lesson-paragraph .reading-text{white-space:pre-line;margin:0;color:#243f55;line-height:1.75}
+.lesson-paragraph .id-translation{margin:8px 0 0}
+.arcade-option{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.arcade-option .id-translation{flex-basis:100%;margin:0 0 0 38px}
+.eco3d-mission .id-translation{max-width:650px}
+.id-translation:empty{display:none}
+@media(max-width:640px){
+ .id-translation{font-size:.88rem;padding:7px 9px}
+ .lesson-paragraph{padding:10px}
+ .arcade-option .id-translation{margin-left:0}
+}
