@@ -1,149 +1,84 @@
-import { useMemo, useState } from 'react';
-import {
-  ArrowLeft, ArrowRight, Atom, BookOpen, CheckCircle2, ChevronRight,
-  ClipboardList, FlaskConical, GraduationCap, Hammer, Home, Lightbulb,
-  Menu, Microscope, Play, RotateCcw, Sparkles, Target, Trophy, X
-} from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Atom, BookOpen, FlaskConical, Gamepad2, ClipboardCheck, Trophy, GraduationCap, LayoutDashboard, LogOut, Menu, X, Search, Play, CheckCircle2, ChevronRight, Sparkles, Users, Settings, Plus, Download, Award, Lightbulb, Microscope, Calculator, Wrench } from 'lucide-react';
 import './App.css';
 
-type Activity = {
-  id: string;
-  title: string;
-  category: string;
-  time: string;
-  level: string;
-  description: string;
-  question: string;
-  materials: string[];
-  steps: string[];
-  concept: string;
-  challenge: string;
-  choices: string[];
-  answer: number;
-  explanation: string;
-  icon: typeof Atom;
-  color: string;
-};
-
-const activities: Activity[] = [
-  {
-    id: 'bridge', title: 'Jembatan Kertas', category: 'Rekayasa', time: '20 menit', level: 'Mudah',
-    description: 'Temukan bentuk lipatan kertas yang mampu menopang beban paling banyak.',
-    question: 'Bentuk lipatan manakah yang membuat kertas lebih kuat?',
-    materials: ['3 lembar kertas bekas', '2 tumpukan buku sebagai penyangga', 'Beberapa koin atau penghapus kecil'],
-    steps: ['Letakkan dua tumpukan buku dengan jarak sekitar 15 cm.', 'Bentangkan kertas pertama secara datar di antara kedua tumpukan.', 'Tambahkan koin satu per satu dan catat jumlahnya.', 'Lipat kertas kedua seperti akordeon, lalu ulangi pengujian.', 'Buat bentuk lipatan ketiga dan bandingkan hasilnya.'],
-    concept: 'Bentuk struktur memengaruhi kekuatan. Lipatan dapat membuat kertas lebih kaku karena membantu menyebarkan beban.',
-    challenge: 'Rancang jembatan kertas yang mampu menopang beban terbanyak dengan hanya menggunakan satu lembar kertas.',
-    choices: ['Kertas datar tanpa lipatan', 'Kertas dilipat seperti akordeon', 'Kertas diremas menjadi bola'],
-    answer: 1, explanation: 'Lipatan akordeon membentuk rusuk-rusuk yang meningkatkan kekakuan kertas dan membantu mendistribusikan beban.',
-    icon: Hammer, color: 'orange'
-  },
-  {
-    id: 'parachute', title: 'Parasut Mini', category: 'Sains & Matematika', time: '25 menit', level: 'Mudah',
-    description: 'Amati bagaimana luas permukaan memengaruhi waktu jatuh sebuah parasut.',
-    question: 'Apa yang terjadi jika luas permukaan parasut diperbesar?',
-    materials: ['Kertas tisu atau plastik tipis', 'Benang', 'Selotip', 'Benda kecil yang ringan sebagai beban'],
-    steps: ['Buat dua parasut dengan ukuran berbeda.', 'Pasang empat utas benang pada setiap sudut parasut.', 'Ikat benang pada beban yang sama.', 'Jatuhkan dari ketinggian yang aman dan sama.', 'Ulangi tiga kali, lalu bandingkan waktu jatuhnya.'],
-    concept: 'Hambatan udara bekerja berlawanan arah dengan gerak jatuh. Luas permukaan parasut yang lebih besar umumnya menghasilkan hambatan udara lebih besar.',
-    challenge: 'Buat parasut yang membuat beban turun paling lambat. Pastikan beban dan ketinggian awal sama.',
-    choices: ['Memperkecil permukaan parasut', 'Memperbesar permukaan parasut', 'Menghilangkan benang parasut'],
-    answer: 1, explanation: 'Permukaan yang lebih luas umumnya menangkap lebih banyak aliran udara sehingga hambatan udara meningkat.',
-    icon: Atom, color: 'blue'
-  },
-  {
-    id: 'filter', title: 'Model Penyaring Air', category: 'Teknologi', time: '30 menit', level: 'Sedang',
-    description: 'Pelajari cara kerja beberapa lapisan bahan dalam menyaring partikel dari air keruh.',
-    question: 'Mengapa penyaring menggunakan beberapa lapisan bahan?',
-    materials: ['Botol plastik bekas yang sudah dipotong oleh pendamping dewasa', 'Kapas atau kain bersih', 'Pasir bersih', 'Kerikil bersih', 'Wadah penampung'],
-    steps: ['Susun kapas atau kain pada bagian leher botol.', 'Tambahkan pasir bersih dan kerikil sebagai lapisan berbeda.', 'Letakkan wadah penampung di bawah penyaring.', 'Tuangkan air simulasi keruh secara perlahan.', 'Amati perubahan kejernihan dan catat hasilnya.'],
-    concept: 'Penyaringan fisik memisahkan sebagian partikel berdasarkan ukuran. Setiap lapisan dapat menahan partikel dengan ukuran berbeda.',
-    challenge: 'Ubah urutan lapisan dan amati susunan mana yang menghasilkan air tampak paling jernih.',
-    choices: ['Agar setiap lapisan menahan partikel berbeda', 'Agar air berubah menjadi air minum', 'Agar semua partikel larut'],
-    answer: 0, explanation: 'Lapisan dengan ukuran bahan berbeda membantu menahan partikel dengan ukuran berbeda. Air hasil percobaan tidak boleh diminum karena belum tentu aman.',
-    icon: FlaskConical, color: 'green'
-  }
+type Role = 'Murid' | 'Guru' | 'Admin';
+type Tab = 'dashboard' | 'materi' | 'lab' | 'game' | 'kuis' | 'nilai' | 'sertifikat' | 'kelola';
+type Lesson = { id:string; title:string; subject:string; level:string; summary:string; content:string; duration:string; };
+type Quiz = { id:string; question:string; options:string[]; answer:number; explanation:string; topic:string; };
+const initialLessons:Lesson[] = [
+ {id:'s1',title:'Mengenal STEM',subject:'Pengantar STEM',level:'Dasar',summary:'Memahami hubungan Science, Technology, Engineering, dan Mathematics.',content:'STEM mengintegrasikan empat bidang ilmu untuk memahami masalah nyata dan merancang solusi. Science membantu kita mengamati dan menjelaskan gejala. Technology menggunakan alat untuk membantu pekerjaan. Engineering merancang, menguji, dan memperbaiki solusi. Mathematics membantu mengukur, menghitung, dan membaca data.',duration:'15 menit'},
+ {id:'s2',title:'Gaya dan Gerak',subject:'Sains',level:'Dasar',summary:'Mengenal gaya, gerak, dan pengaruhnya pada benda.',content:'Gaya adalah tarikan atau dorongan yang dapat mengubah gerak, arah, atau bentuk benda. Dalam percobaan, ubah satu variabel pada satu waktu dan catat hasil pengamatan.',duration:'20 menit'},
+ {id:'s3',title:'Struktur yang Kuat',subject:'Rekayasa',level:'Menengah',summary:'Mempelajari bentuk struktur dan kemampuan menahan beban.',content:'Struktur yang baik menyalurkan beban ke bagian penopang. Bentuk lipatan, segitiga, dan distribusi beban dapat memengaruhi kekuatan suatu rancangan.',duration:'20 menit'},
+ {id:'s4',title:'Data dan Pengukuran',subject:'Matematika',level:'Dasar',summary:'Mengukur, mencatat, membandingkan, dan menyajikan hasil.',content:'Pengukuran menghasilkan data. Lakukan pengukuran berulang, gunakan satuan yang konsisten, lalu bandingkan hasil melalui tabel atau grafik sederhana.',duration:'15 menit'}
 ];
-
-const principles = [
-  { letter: 'S', title: 'Science', text: 'Mengamati gejala dan memahami konsep sains.', color: 'blue' },
-  { letter: 'T', title: 'Technology', text: 'Memanfaatkan alat dan teknologi sederhana.', color: 'purple' },
-  { letter: 'E', title: 'Engineering', text: 'Merancang, menguji, dan memperbaiki solusi.', color: 'orange' },
-  { letter: 'M', title: 'Mathematics', text: 'Mengukur, menghitung, dan membandingkan data.', color: 'green' }
+const initialQuizzes:Quiz[] = [
+ {id:'q1',topic:'Pengantar STEM',question:'Apa tujuan utama pendekatan STEM?',options:['Menghafal istilah sebanyak mungkin','Mengintegrasikan ilmu untuk menyelesaikan masalah nyata','Belajar matematika saja'],answer:1,explanation:'STEM mengintegrasikan empat bidang ilmu untuk merancang solusi.'},
+ {id:'q2',topic:'Sains',question:'Apa yang sebaiknya dilakukan sebelum menarik kesimpulan percobaan?',options:['Mengamati dan mencatat data','Mengubah semua variabel sekaligus','Menebak hasil tanpa pengamatan'],answer:0,explanation:'Kesimpulan perlu didukung pengamatan dan data.'},
+ {id:'q3',topic:'Rekayasa',question:'Apa langkah penting setelah menguji sebuah rancangan?',options:['Mengabaikan hasil','Memperbaiki rancangan berdasarkan hasil uji','Langsung menghentikan proyek'],answer:1,explanation:'Proses rekayasa melibatkan evaluasi dan perbaikan.'}
 ];
-
-function App() {
-  const [page, setPage] = useState<'home' | 'activities' | 'about'>('home');
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [step, setStep] = useState(0);
-  const [checkedSteps, setCheckedSteps] = useState<number[]>([]);
-  const [answer, setAnswer] = useState<number | null>(null);
-  const [completed, setCompleted] = useState<string[]>([]);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const active = activities.find((item) => item.id === activeId) ?? null;
-  const progress = useMemo(() => Math.round((completed.length / activities.length) * 100), [completed]);
-
-  const openActivity = (id: string) => {
-    setActiveId(id); setStep(0); setCheckedSteps([]); setAnswer(null); setPage('activities'); setMenuOpen(false);
-  };
-  const goHome = () => { setActiveId(null); setPage('home'); setMenuOpen(false); };
-  const finishActivity = () => {
-    if (active && !completed.includes(active.id)) setCompleted((old) => [...old, active.id]);
-    setStep(5);
-  };
-
-  return (
-    <div className="app-shell">
-      <header className="topbar">
-        <button className="brand" onClick={goHome} aria-label="Kembali ke beranda">
-          <span className="brand-mark"><Atom size={23} /></span>
-          <span><strong>Ruang STEM</strong><small>Belajar · Mencoba · Berkarya</small></span>
-        </button>
-        <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Buka menu">{menuOpen ? <X /> : <Menu />}</button>
-        <nav className={menuOpen ? 'nav-links open' : 'nav-links'}>
-          <button className={page === 'home' && !active ? 'nav-link active' : 'nav-link'} onClick={goHome}><Home size={17}/> Beranda</button>
-          <button className={page === 'activities' ? 'nav-link active' : 'nav-link'} onClick={() => {setPage('activities'); setActiveId(null); setMenuOpen(false);}}><FlaskConical size={17}/> Aktivitas</button>
-          <button className={page === 'about' ? 'nav-link active' : 'nav-link'} onClick={() => {setPage('about'); setActiveId(null); setMenuOpen(false);}}><BookOpen size={17}/> Tentang STEM</button>
-        </nav>
-        <div className="top-progress"><span>{completed.length}/{activities.length} selesai</span><div className="progress-track"><i style={{width: progress + '%'}} /></div></div>
-      </header>
-
-      {active ? (
-        <main className="lesson-wrap">
-          <button className="back-link" onClick={() => {setActiveId(null); setStep(0);}}><ArrowLeft size={17}/> Kembali ke aktivitas</button>
-          <div className="lesson-heading">
-            <div><span className="eyebrow">{active.category} · {active.time}</span><h1>{active.title}</h1><p>{active.description}</p></div>
-            <div className={'lesson-icon ' + active.color}><active.icon size={36}/></div>
-          </div>
-          <div className="lesson-progress"><div className="progress-track"><i style={{width: (step === 5 ? 100 : (step + 1) * 20) + '%'}} /></div><span>Bagian {Math.min(step + 1, 5)} dari 5</span></div>
-          {step === 0 && <section className="lesson-card"><span className="step-label">01 · PERTANYAAN PEMANTIK</span><h2>{active.question}</h2><p className="muted">Pikirkan dugaanmu sebelum mulai. Tidak harus langsung benar—yang penting berani mencoba dan mengamati.</p><button className="primary-btn" onClick={() => setStep(1)}>Mulai eksplorasi <ArrowRight size={18}/></button></section>}
-          {step === 1 && <section className="lesson-card"><span className="step-label">02 · SIAPKAN ALAT DAN BAHAN</span><h2>Apa yang dibutuhkan?</h2><div className="material-list">{active.materials.map((m, i) => <div className="material-item" key={i}><CheckCircle2 size={18}/>{m}</div>)}</div><div className="note-box"><Lightbulb size={19}/><span>Gunakan bahan sederhana yang tersedia. Minta pendampingan guru untuk alat atau kegiatan yang memerlukan bantuan orang dewasa.</span></div><button className="primary-btn" onClick={() => setStep(2)}>Lanjut ke langkah kerja <ArrowRight size={18}/></button></section>}
-          {step === 2 && <section className="lesson-card"><span className="step-label">03 · LANGKAH PERCOBAAN</span><h2>Ayo lakukan satu per satu</h2><div className="step-list">{active.steps.map((s, i) => <button className={checkedSteps.includes(i) ? 'task-step checked' : 'task-step'} key={i} onClick={() => setCheckedSteps((old) => old.includes(i) ? old.filter(x => x !== i) : [...old, i])}><span className="task-number">{checkedSteps.includes(i) ? <CheckCircle2 size={20}/> : i + 1}</span><span>{s}</span></button>)}</div><p className="muted small">{checkedSteps.length} dari {active.steps.length} langkah ditandai selesai.</p><button className="primary-btn" disabled={checkedSteps.length !== active.steps.length} onClick={() => setStep(3)}>Saya sudah mencoba <ArrowRight size={18}/></button></section>}
-          {step === 3 && <section className="lesson-card"><span className="step-label">04 · AMATI DAN ANALISIS</span><h2>Apa yang kamu temukan?</h2><div className="concept-box"><Microscope size={22}/><div><strong>Konsep STEM</strong><p>{active.concept}</p></div></div><div className="challenge-box"><Target size={22}/><div><strong>Tantangan kecil</strong><p>{active.challenge}</p></div></div><p className="muted">Diskusikan hasil pengamatan dengan teman atau guru. Catat data percobaan di buku kerja.</p><button className="primary-btn" onClick={() => setStep(4)}>Uji pemahaman <ArrowRight size={18}/></button></section>}
-          {step === 4 && <section className="lesson-card"><span className="step-label">05 · CEK PEMAHAMAN</span><h2>{active.question}</h2><div className="answer-list">{active.choices.map((choice, i) => <button key={i} className={answer === i ? 'answer-option selected' : 'answer-option'} onClick={() => setAnswer(i)}><span>{String.fromCharCode(65 + i)}</span>{choice}</button>)}</div>{answer !== null && <div className={answer === active.answer ? 'feedback correct' : 'feedback'}>{answer === active.answer ? 'Tepat! ' : 'Belum tepat. '}{active.explanation}</div>}<button className="primary-btn" disabled={answer === null} onClick={finishActivity}>Selesaikan aktivitas <Trophy size={18}/></button></section>}
-          {step === 5 && <section className="lesson-card finish-card"><div className="trophy"><Trophy size={38}/></div><span className="eyebrow">HEBAT, PENJELAJAH STEM!</span><h2>Aktivitas selesai</h2><p>Kamu sudah belajar dengan cara mengamati, mencoba, dan menarik kesimpulan. Itulah semangat STEM!</p><div className="finish-actions"><button className="primary-btn" onClick={() => {setActiveId(null); setPage('activities');}}>Pilih aktivitas lain <ArrowRight size={18}/></button><button className="secondary-btn" onClick={goHome}>Kembali ke beranda</button></div></section>}
-        </main>
-      ) : page === 'about' ? (
-        <main className="content-wrap"><section className="page-intro"><span className="eyebrow">BELAJAR TERPADU</span><h1>Mengenal pendekatan STEM</h1><p>STEM menghubungkan empat bidang ilmu untuk membantu murid memahami masalah dan merancang solusi melalui pengalaman nyata.</p></section><div className="stem-grid">{principles.map((p) => <article className="stem-card" key={p.letter}><span className={'stem-letter ' + p.color}>{p.letter}</span><h3>{p.title}</h3><p>{p.text}</p></article>)}</div><section className="five-m"><div className="five-m-icon"><Sparkles size={26}/></div><div><span className="eyebrow">PRINSIP PEMBELAJARAN</span><h2>5M: mudah, murah, menyenangkan, menarik, dan mudah dipraktikkan.</h2><p>Media belajar dirancang agar murid dapat langsung mencoba, bereksperimen, dan berdiskusi—termasuk melalui PID atau layar interaktif di kelas.</p></div></section></main>
-      ) : page === 'activities' ? (
-        <main className="content-wrap"><section className="page-intro compact"><span className="eyebrow">LABORATORIUM MINI</span><h1>Pilih tantanganmu</h1><p>Mulai dari bahan sederhana. Ikuti langkah, amati hasil, lalu uji pemahamanmu.</p></section><div className="activity-grid">{activities.map((item) => <ActivityCard key={item.id} item={item} completed={completed.includes(item.id)} onClick={() => openActivity(item.id)} />)}</div></main>
-      ) : (
-        <main>
-          <section className="hero">
-            <div className="hero-copy"><span className="hero-pill"><Sparkles size={15}/> MEDIA PEMBELAJARAN INTERAKTIF STEM</span><h1>Belajar STEM.<br/><em>Coba langsung!</em></h1><p>Temukan sains di sekitar kita melalui percobaan sederhana, tantangan kreatif, dan pengalaman belajar yang menyenangkan.</p><div className="hero-actions"><button className="primary-btn" onClick={() => setPage('activities')}>Mulai belajar <ArrowRight size={18}/></button><button className="text-btn" onClick={() => setPage('about')}>Kenali STEM <ChevronRight size={18}/></button></div><div className="hero-stats"><div><strong>3</strong><span>Aktivitas praktik</span></div><div><strong>4</strong><span>Unsur STEM</span></div><div><strong>5M</strong><span>Prinsip belajar</span></div></div></div>
-            <div className="hero-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="science-illustration"><div className="flask-glow"><FlaskConical size={100} strokeWidth={1.2}/></div><span className="float-chip chip-one"><Atom size={22}/></span><span className="float-chip chip-two"><Lightbulb size={21}/></span><span className="float-chip chip-three"><Microscope size={21}/></span><span className="spark spark-one">✦</span><span className="spark spark-two">✧</span></div><div className="art-caption"><span className="caption-dot"/> Eksplorasi · Eksperimen · Kreasi</div></div>
-          </section>
-          <section className="content-wrap home-section"><div className="section-heading"><div><span className="eyebrow">MULAI DARI SINI</span><h2>Aktivitas pilihan</h2></div><button className="text-btn" onClick={() => setPage('activities')}>Lihat semua <ArrowRight size={17}/></button></div><div className="activity-grid">{activities.map((item) => <ActivityCard key={item.id} item={item} completed={completed.includes(item.id)} onClick={() => openActivity(item.id)} />)}</div></section>
-          <section className="five-m-banner"><div className="banner-icon"><GraduationCap size={30}/></div><div><span className="eyebrow">BELAJAR YANG BERMAKNA</span><h2>Mudah dilakukan, dekat dengan kehidupan.</h2><p>Gunakan bahan sekitar, ajak murid berpikir, lalu beri kesempatan untuk mencoba langsung.</p></div><button className="secondary-btn" onClick={() => setPage('about')}>Pelajari pendekatan STEM <ArrowRight size={17}/></button></section>
-        </main>
-      )}
-      <footer className="footer"><div className="footer-brand"><span className="brand-mark small-mark"><Atom size={18}/></span><strong>Ruang STEM</strong></div><span>Media belajar interaktif · Belajar dengan mencoba</span><span>Dirancang untuk laptop, HP, dan layar interaktif (PID)</span></footer>
-    </div>
-  );
+const activities = [
+ {id:'bridge',title:'Jembatan Kertas',category:'Rekayasa',time:'20 menit',level:'Mudah',desc:'Uji bentuk lipatan kertas untuk menopang beban.',materials:['3 lembar kertas','2 tumpukan buku','Koin atau penghapus kecil'],steps:['Letakkan dua tumpukan buku dengan jarak sama.','Bentangkan kertas pertama secara datar.','Tambahkan beban sedikit demi sedikit dan catat hasil.','Lipat kertas kedua seperti akordeon dan ulangi.','Bandingkan hasil kedua rancangan.'],concept:'Lipatan membentuk rusuk yang meningkatkan kekakuan dan membantu menyebarkan beban.'},
+ {id:'parachute',title:'Parasut Mini',category:'Sains & Matematika',time:'25 menit',level:'Mudah',desc:'Amati pengaruh luas permukaan terhadap waktu jatuh.',materials:['Kertas tisu atau plastik tipis','Benang','Selotip','Beban ringan'],steps:['Buat dua parasut dengan ukuran berbeda.','Pasang benang pada setiap sudut.','Gunakan beban yang sama untuk kedua parasut.','Jatuhkan dari ketinggian aman yang sama dengan pendampingan guru.','Ulangi dan bandingkan waktu jatuh.'],concept:'Luas permukaan yang lebih besar umumnya menghasilkan hambatan udara lebih besar.'},
+ {id:'filter',title:'Model Penyaring Air',category:'Teknologi',time:'30 menit',level:'Sedang',desc:'Pelajari penyaringan partikel dengan beberapa lapisan.',materials:['Botol bekas yang disiapkan guru','Kapas atau kain bersih','Pasir dan kerikil bersih','Wadah penampung'],steps:['Susun kapas atau kain pada bagian leher botol.','Tambahkan pasir dan kerikil sebagai lapisan.','Letakkan wadah penampung.','Tuangkan air simulasi keruh secara perlahan.','Amati dan catat perubahan kejernihan.'],concept:'Lapisan bahan dapat menahan partikel dengan ukuran berbeda. Air hasil percobaan tidak boleh diminum.'}
+];
+const readStore=<T,>(key:string,fallback:T):T=>{try{const v=localStorage.getItem(key);return v?JSON.parse(v) as T:fallback;}catch{return fallback;}};
+function App(){
+ const [user,setUser]=useState<{name:string;role:Role}|null>(()=>readStore('stem-user',null));
+ const [tab,setTab]=useState<Tab>('dashboard');
+ const [mobile,setMobile]=useState(false);
+ const [lessons,setLessons]=useState<Lesson[]>(()=>readStore('stem-lessons',initialLessons));
+ const [quizzes,setQuizzes]=useState<Quiz[]>(()=>readStore('stem-quizzes',initialQuizzes));
+ const [done,setDone]=useState<string[]>(()=>readStore('stem-done',[]));
+ const [scores,setScores]=useState<number[]>(()=>readStore('stem-scores',[]));
+ const [query,setQuery]=useState('');
+ const [selectedLesson,setSelectedLesson]=useState<Lesson|null>(null);
+ const [selectedActivity,setSelectedActivity]=useState<typeof activities[number]|null>(null);
+ const [step,setStep]=useState(0);
+ const [checked,setChecked]=useState<number[]>([]);
+ const [quizAnswers,setQuizAnswers]=useState<Record<string,number>>({});
+ const [quizSubmitted,setQuizSubmitted]=useState(false);
+ const [lessonTitle,setLessonTitle]=useState('');
+ const [lessonSubject,setLessonSubject]=useState('Sains');
+ const [lessonText,setLessonText]=useState('');
+ const [notice,setNotice]=useState('');
+ useEffect(()=>{localStorage.setItem('stem-user',JSON.stringify(user));},[user]);
+ useEffect(()=>{localStorage.setItem('stem-lessons',JSON.stringify(lessons));},[lessons]);
+ useEffect(()=>{localStorage.setItem('stem-quizzes',JSON.stringify(quizzes));},[quizzes]);
+ useEffect(()=>{localStorage.setItem('stem-done',JSON.stringify(done));},[done]);
+ useEffect(()=>{localStorage.setItem('stem-scores',JSON.stringify(scores));},[scores]);
+ const average=useMemo(()=>scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):0,[scores]);
+ const nav:{id:Tab;label:string;icon:any;roles:Role[]}[]=[
+  {id:'dashboard',label:'Dashboard',icon:LayoutDashboard,roles:['Murid','Guru','Admin']},
+  {id:'materi',label:'Materi',icon:BookOpen,roles:['Murid','Guru','Admin']},
+  {id:'lab',label:'Laboratorium',icon:FlaskConical,roles:['Murid','Guru','Admin']},
+  {id:'game',label:'Game STEM',icon:Gamepad2,roles:['Murid','Guru','Admin']},
+  {id:'kuis',label:'Kuis & Evaluasi',icon:ClipboardCheck,roles:['Murid','Guru','Admin']},
+  {id:'nilai',label:'Hasil Belajar',icon:Trophy,roles:['Murid','Guru','Admin']},
+  {id:'sertifikat',label:'Sertifikat',icon:Award,roles:['Murid','Guru','Admin']},
+  {id:'kelola',label:'Kelola Konten',icon:Settings,roles:['Guru','Admin']}
+ ];
+ const go=(t:Tab)=>{setTab(t);setMobile(false);setSelectedLesson(null);setSelectedActivity(null);setNotice('');};
+ const completeActivity=()=>{if(selectedActivity&&!done.includes(selectedActivity.id))setDone(v=>[...v,selectedActivity.id]);setStep(99);};
+ const submitQuiz=()=>{const score=Math.round(quizzes.filter(q=>quizAnswers[q.id]===q.answer).length/Math.max(quizzes.length,1)*100);setScores(v=>[...v,score]);setQuizSubmitted(true);};
+ const addLesson=()=>{if(!lessonTitle.trim()||!lessonText.trim()){setNotice('Judul dan isi materi wajib diisi.');return;}setLessons(v=>[{id:'custom-'+Date.now(),title:lessonTitle,subject:lessonSubject,level:'Materi guru',summary:lessonText.slice(0,110),content:lessonText,duration:'Sesuai kebutuhan'},...v]);setLessonTitle('');setLessonText('');setNotice('Materi berhasil ditambahkan pada perangkat ini.');};
+ const exportCertificate=()=>{const w=window.open('','_blank');if(!w)return;w.document.write('<html><head><title>Sertifikat Ruang STEM</title><style>body{font-family:Arial;text-align:center;padding:70px;color:#18394a;border:12px double #2c9b89;margin:20px}h1{font-size:38px;color:#168b7d}p{font-size:18px;line-height:1.7}.name{font-size:30px;font-weight:bold;margin:35px}</style></head><body><p>RUANG STEM • SERTIFIKAT PENCAPAIAN</p><h1>SERTIFIKAT</h1><p>Diberikan kepada</p><div class="name">'+(user?.name||'Murid')+'</div><p>Telah menyelesaikan '+done.length+' aktivitas STEM dan menunjukkan semangat belajar, mencoba, serta berkarya.</p><p>Ruang STEM</p></body></html>');w.document.close();w.print();};
+ if(!user)return <div className="login-screen"><div className="login-card"><div className="brand-mark"><Atom size={30}/></div><span className="eyebrow">BELAJAR • MENCOBA • BERKARYA</span><h1>Selamat datang di<br/><em>Ruang STEM</em></h1><p>Jelajahi sains, teknologi, rekayasa, dan matematika melalui materi, praktik, dan tantangan.</p><label>Nama pengguna</label><input id="user-name" placeholder="Masukkan nama" defaultValue="Murid Ruang STEM"/><label>Masuk sebagai</label><div className="role-choices">{(['Murid','Guru','Admin'] as Role[]).map(r=><button key={r} onClick={()=>{const n=(document.getElementById('user-name') as HTMLInputElement)?.value.trim()||'Pengguna';setUser({name:n,role:r});}}><GraduationCap size={18}/>{r}<ChevronRight size={16}/></button>)}</div><small>Mode demo: pilihan peran belum memakai autentikasi akun/server.</small></div></div>;
+ const progress=Math.round(done.length/activities.length*100);
+ return <div className="workspace">
+  <aside className={mobile?'sidebar show':'sidebar'}><div className="side-brand"><span className="brand-mark"><Atom/></span><div><b>Ruang STEM</b><small>Learning Space</small></div><button className="close-menu" onClick={()=>setMobile(false)}><X/></button></div><div className="profile-chip"><div className="avatar">{user.name.slice(0,1).toUpperCase()}</div><div><b>{user.name}</b><small>{user.role}</small></div></div><nav>{nav.filter(n=>n.roles.includes(user.role)).map(n=><button key={n.id} className={tab===n.id?'side-link active':'side-link'} onClick={()=>go(n.id)}><n.icon size={18}/>{n.label}</button>)}</nav><div className="side-bottom"><small>RUANG STEM • VERSI PEMBELAJARAN</small><button className="side-link" onClick={()=>setUser(null)}><LogOut size={18}/>Keluar</button></div></aside>
+  {mobile&&<button className="scrim" onClick={()=>setMobile(false)} aria-label="Tutup menu"/>}
+  <main className="main-area"><header className="app-header"><button className="mobile-toggle" onClick={()=>setMobile(true)}><Menu/></button><div><span className="eyebrow">RUANG BELAJAR DIGITAL</span><h2>{nav.find(n=>n.id===tab)?.label||'Ruang STEM'}</h2></div><div className="header-user"><span className="status-dot"/> {user.name}<button onClick={()=>setUser(null)} title="Keluar"><LogOut size={17}/></button></div></header>
+  {tab==='dashboard'&&<section className="page-content"><div className="welcome-banner"><div><span className="eyebrow light">HALO, {user.role.toUpperCase()}!</span><h1>Belajar dengan rasa ingin tahu.</h1><p>Temukan ide, lakukan percobaan, dan bangun solusi melalui pendekatan STEM.</p><button className="btn-white" onClick={()=>go('materi')}>Mulai belajar <ChevronRight size={17}/></button></div><div className="welcome-art"><Atom size={112}/><Sparkles size={26}/></div></div><div className="stat-grid"><div className="stat-card"><BookOpen/><b>{lessons.length}</b><span>Materi tersedia</span></div><div className="stat-card"><CheckCircle2/><b>{done.length}/{activities.length}</b><span>Aktivitas selesai</span></div><div className="stat-card"><Trophy/><b>{average}</b><span>Rata-rata nilai</span></div><div className="stat-card"><Award/><b>{progress}%</b><span>Progres praktik</span></div></div><div className="section-head"><div><span className="eyebrow">MULAI DARI SINI</span><h3>Jelajahi Ruang STEM</h3></div></div><div className="quick-grid">{[{t:'Materi pembelajaran',d:'Baca konsep dan pengetahuan dasar.',i:BookOpen,k:'materi' as Tab},{t:'Laboratorium virtual',d:'Lakukan praktik dan eksperimen.',i:FlaskConical,k:'lab' as Tab},{t:'Game edukasi',d:'Selesaikan misi dan tantangan.',i:Gamepad2,k:'game' as Tab},{t:'Kuis dan evaluasi',d:'Uji pemahamanmu.',i:ClipboardCheck,k:'kuis' as Tab}].map(x=><button className="quick-card" key={x.k} onClick={()=>go(x.k)}><x.i/><b>{x.t}</b><span>{x.d}</span><ChevronRight/></button>)}</div></section>}
+  {tab==='materi'&&<section className="page-content"><div className="page-title"><div><span className="eyebrow">PUSAT PENGETAHUAN</span><h1>Materi pembelajaran</h1><p>Pahami konsep sebelum mencoba tantangan.</p></div><div className="searchbox"><Search/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cari materi..."/></div></div>{selectedLesson?<article className="reading-card"><button className="back-text" onClick={()=>setSelectedLesson(null)}>← Kembali ke daftar materi</button><span className="eyebrow">{selectedLesson.subject} • {selectedLesson.duration}</span><h1>{selectedLesson.title}</h1><p className="reading-text">{selectedLesson.content}</p><div className="tip"><Lightbulb/> Catat satu hal baru yang kamu pelajari dan satu pertanyaan yang masih ingin kamu ketahui.</div><button className="btn-primary" onClick={()=>{if(!done.includes('lesson-'+selectedLesson.id))setDone(v=>[...v,'lesson-'+selectedLesson.id]);setSelectedLesson(null);}}>Tandai sudah dipelajari <CheckCircle2/></button></article>:<div className="lesson-grid">{lessons.filter(l=>(l.title+' '+l.subject+' '+l.summary).toLowerCase().includes(query.toLowerCase())).map(l=><article className="content-card" key={l.id}><div className="card-icon"><BookOpen/></div><span className="eyebrow">{l.subject} • {l.level}</span><h3>{l.title}</h3><p>{l.summary}</p><small>{l.duration}</small><button className="card-action" onClick={()=>setSelectedLesson(l)}>Baca materi <ChevronRight/></button></article>)}</div>}</section>}
+  {tab==='lab'&&<section className="page-content"><div className="page-title"><div><span className="eyebrow">PRAKTIK DAN EKSPLORASI</span><h1>Laboratorium mini</h1><p>Ikuti petunjuk, amati hasil, dan tarik kesimpulan. Lakukan kegiatan dengan aman dan didampingi guru.</p></div></div>{selectedActivity?<article className="reading-card"><button className="back-text" onClick={()=>{setSelectedActivity(null);setStep(0);setChecked([]);}}>← Kembali ke laboratorium</button><span className="eyebrow">{selectedActivity.category} • {selectedActivity.time}</span><h1>{selectedActivity.title}</h1><p>{selectedActivity.desc}</p>{step===0&&<><h3>Alat dan bahan</h3>{selectedActivity.materials.map(m=><p className="material-line"><CheckCircle2/>{m}</p>)}<button className="btn-primary" onClick={()=>setStep(1)}>Mulai langkah kerja <ChevronRight/></button></>}{step===1&&<><h3>Langkah percobaan</h3>{selectedActivity.steps.map((s,i)=><button className={checked.includes(i)?'check-step done':'check-step'} onClick={()=>setChecked(v=>v.includes(i)?v.filter(x=>x!==i):[...v,i])}><span>{checked.includes(i)?<CheckCircle2/>:i+1}</span>{s}</button>)}<p>{checked.length} dari {selectedActivity.steps.length} langkah selesai</p><button className="btn-primary" disabled={checked.length!==selectedActivity.steps.length} onClick={()=>setStep(2)}>Lihat konsep STEM <ChevronRight/></button></>}{step===2&&<><div className="tip"><Microscope/><div><b>Konsep yang dipelajari</b><p>{selectedActivity.concept}</p></div></div><h3>Refleksi</h3><p>Apa yang kamu amati? Apakah hasil sesuai dugaan awal? Tuliskan data dan diskusikan dengan guru.</p><button className="btn-primary" onClick={completeActivity}>Selesaikan aktivitas <Trophy/></button></>}{step===99&&<div className="success-panel"><Trophy size={48}/><h2>Aktivitas selesai!</h2><p>Teruslah mencoba, mengamati, dan memperbaiki rancanganmu.</p><button className="btn-primary" onClick={()=>{setSelectedActivity(null);setStep(0);setChecked([]);}}>Pilih aktivitas lain</button></div>}</article>:<div className="activity-grid">{activities.map(a=><article className="content-card activity-tile" key={a.id}><div className={'activity-icon '+a.id}><FlaskConical size={30}/></div><span className="eyebrow">{a.category} • {a.level}</span><h3>{a.title}</h3><p>{a.desc}</p><small>{a.time} {done.includes(a.id)?'• Selesai':''}</small><button className="card-action" onClick={()=>{setSelectedActivity(a);setStep(0);setChecked([]);}}>Mulai praktik <ChevronRight/></button></article>)}</div>}</section>}
+  {tab==='game'&&<section className="page-content"><div className="page-title"><div><span className="eyebrow">BELAJAR SAMBIL BERMAIN</span><h1>Misi penjelajah STEM</h1><p>Pilih misi, jawab pertanyaan, dan kumpulkan bintang pengetahuan.</p></div></div><div className="game-panel"><div className="game-emblem"><Gamepad2 size={58}/></div><div><span className="eyebrow">MISI 01 • LOGIKA DAN DESAIN</span><h2>Detektif Solusi</h2><p>Sebuah taman sekolah sering tergenang setelah hujan. Tim kamu diminta mencari solusi sederhana.</p><p><b>Tantangan:</b> Pilih tindakan awal paling tepat sebelum membuat rancangan.</p><GameQuestion/></div></div></section>}
+  {tab==='kuis'&&<section className="page-content"><div className="page-title"><div><span className="eyebrow">UJI PEMAHAMAN</span><h1>Kuis STEM</h1><p>Pilih satu jawaban terbaik untuk setiap pertanyaan.</p></div></div><div className="quiz-card">{quizSubmitted?<div className="success-panel"><Trophy size={48}/><h2>Kuis selesai!</h2><p>Nilai tersimpan pada perangkat ini. Kamu dapat mencoba kembali.</p><button className="btn-primary" onClick={()=>{setQuizAnswers({});setQuizSubmitted(false);}}>Ulangi kuis</button></div>:<><div className="quiz-top"><b>{quizzes.length} pertanyaan</b><span>Nilai akan dihitung otomatis</span></div>{quizzes.map((q,i)=><div className="question-block" key={q.id}><span className="eyebrow">PERTANYAAN {i+1} • {q.topic}</span><h3>{q.question}</h3>{q.options.map((o,j)=><button className={quizAnswers[q.id]===j?'answer-choice chosen':'answer-choice'} onClick={()=>setQuizAnswers(v=>({...v,[q.id]:j}))}><span>{String.fromCharCode(65+j)}</span>{o}</button>)}</div>)}<button className="btn-primary" disabled={Object.keys(quizAnswers).length!==quizzes.length} onClick={submitQuiz}>Kirim jawaban <ClipboardCheck/></button></>}</div></section>}
+  {tab==='nilai'&&<section className="page-content"><div className="page-title"><div><span className="eyebrow">REKAM JEJAK BELAJAR</span><h1>Hasil belajar</h1><p>Ringkasan hasil kuis dan aktivitas yang sudah kamu selesaikan.</p></div></div><div className="stat-grid"><div className="stat-card"><Trophy/><b>{average}</b><span>Rata-rata nilai kuis</span></div><div className="stat-card"><CheckCircle2/><b>{done.length}</b><span>Aktivitas selesai</span></div><div className="stat-card"><BookOpen/><b>{done.filter(x=>x.startsWith('lesson-')).length}</b><span>Materi dipelajari</span></div></div><div className="reading-card"><h3>Riwayat nilai kuis</h3>{scores.length?scores.map((s,i)=><div className="history-row"><span>Kuis ke-{i+1}</span><b>{s}/100</b><div className="mini-track"><i style={{width:s+'%'}}/></div></div>):<p>Belum ada nilai. Kerjakan kuis untuk melihat hasilnya.</p>}</div></section>}
+  {tab==='sertifikat'&&<section className="page-content"><div className="page-title"><div><span className="eyebrow">APRESIASI BELAJAR</span><h1>Sertifikat pencapaian</h1><p>Sertifikat partisipasi dapat dicetak setelah menyelesaikan aktivitas.</p></div></div><div className="certificate-preview"><Award size={58}/><span>RUANG STEM</span><h2>Sertifikat Pencapaian</h2><p>Diberikan kepada</p><h3>{user.name}</h3><p>Atas semangat belajar, mencoba, dan berkarya dalam kegiatan STEM.</p><small>{done.length} aktivitas tercatat selesai</small></div><button className="btn-primary" onClick={exportCertificate}><Download/> Cetak sertifikat</button><p className="subtle-note">Sertifikat ini merupakan bukti partisipasi dari aplikasi demo, bukan sertifikat resmi sekolah.</p></section>}
+  {tab==='kelola'&&(user.role==='Guru'||user.role==='Admin')&&<section className="page-content"><div className="page-title"><div><span className="eyebrow">AREA PENGELOLA</span><h1>Kelola konten belajar</h1><p>Tambahkan materi pembelajaran. Data tersimpan pada browser/perangkat ini.</p></div></div><div className="editor-card"><h3><Plus/> Tambah materi baru</h3><label>Judul materi</label><input value={lessonTitle} onChange={e=>setLessonTitle(e.target.value)} placeholder="Contoh: Energi Terbarukan"/><label>Bidang materi</label><select value={lessonSubject} onChange={e=>setLessonSubject(e.target.value)}><option>Sains</option><option>Teknologi</option><option>Rekayasa</option><option>Matematika</option><option>Pengantar STEM</option></select><label>Isi materi</label><textarea value={lessonText} onChange={e=>setLessonText(e.target.value)} rows={6} placeholder="Tuliskan tujuan, penjelasan, dan contoh materi..."/><button className="btn-primary" onClick={addLesson}>Simpan materi <Plus/></button>{notice&&<p className="notice">{notice}</p>}</div><div className="reading-card"><h3>Daftar materi ({lessons.length})</h3>{lessons.map(l=><div className="manage-row"><span><b>{l.title}</b><small>{l.subject}</small></span><button onClick={()=>setLessons(v=>v.filter(x=>x.id!==l.id))} disabled={initialLessons.some(x=>x.id===l.id)}>Hapus</button></div>)}</div></section>}
+  <footer className="app-footer">Ruang STEM • Media pembelajaran interaktif • Belajar, Mencoba, Berkarya</footer></main>
+ </div>;
 }
-
-function ActivityCard({ item, completed, onClick }: { item: Activity; completed: boolean; onClick: () => void }) {
-  const Icon = item.icon;
-  return <article className="activity-card"><div className={'activity-visual ' + item.color}><span className="activity-icon"><Icon size={30}/></span><span className="activity-category">{item.category}</span>{completed && <span className="done-tag"><CheckCircle2 size={14}/> Selesai</span>}</div><div className="activity-body"><div className="activity-meta"><span>{item.time}</span><span>•</span><span>{item.level}</span></div><h3>{item.title}</h3><p>{item.description}</p><button className="card-link" onClick={onClick}>{completed ? 'Ulangi aktivitas' : 'Mulai aktivitas'} <ArrowRight size={16}/></button></div></article>;
-}
-
+function GameQuestion(){const [answer,setAnswer]=useState<number|null>(null);const [show,setShow]=useState(false);const opts=['Mengamati lokasi genangan dan mencari penyebabnya','Langsung membeli pompa air','Menutup seluruh taman dengan semen'];return <div className="game-choices">{opts.map((o,i)=><button className={answer===i?'chosen':''} onClick={()=>{setAnswer(i);setShow(false);}}><span>{String.fromCharCode(65+i)}</span>{o}</button>)}<button className="btn-primary" disabled={answer===null} onClick={()=>setShow(true)}>Periksa jawaban</button>{show&&<p className={answer===0?'game-feedback good':'game-feedback'}>{answer===0?'Tepat! Pengamatan membantu memahami masalah sebelum merancang solusi.':'Coba lagi. Mulailah dengan mengamati masalah dan mengumpulkan informasi.'}</p>}</div>}
 export default App;
